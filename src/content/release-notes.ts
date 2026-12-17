@@ -3,6 +3,12 @@ export type ReleaseNote = { date: string; items: string[] };
 /** 新しい順に書く。書き方は同じディレクトリの CLAUDE.md。 */
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    date: "2026-12-17",
+    items: [
+      "タスク画面で、入力中に一覧をスクロールすると入力欄がキーボードの裏に隠れる不具合を修正しました。",
+    ],
+  },
+  {
     date: "2026-11-17",
     items: [
       "ライフイベントの項目の詳細と、AIへの相談の入口が見やすくなりました。",
