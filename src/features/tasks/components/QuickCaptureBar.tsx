@@ -19,7 +19,6 @@ import type { Child } from "@/features/children/types";
 import { PurchaseLocationOptions } from "@/features/purchase-locations/components/PurchaseLocationOptions";
 import type { PurchaseLocation } from "@/features/purchase-locations/types";
 import { todayInJst } from "@/lib/date";
-import { BOTTOM_NAV_HEIGHT } from "@/lib/layout";
 import { dueChipLabel } from "../edit-draft";
 import { DuePanel } from "./DuePanel";
 
@@ -148,12 +147,13 @@ export function QuickCaptureBar({
       elevation={1}
       square
       sx={{
-        position: "fixed",
-        insetInline: 0,
-        bottom: BOTTOM_NAV_HEIGHT,
-        // Checkbox内部のネイティブinputがz-index:1を持つため、指定しないと
-        // タスク行と重なった際にそちらへクリックが先取りされてしまう。
-        zIndex: (theme) => theme.zIndex.appBar,
+        // 画面の並び（KeyboardAwareShell）の一番下に置く。固定配置にすると、
+        // iOS のキーボード表示中にページと一緒に流れて見えるため。
+        flexShrink: 0,
+        // 期限などのパネルはリストの上に重ねて出す。行の Checkbox 内部の
+        // ネイティブ input が z-index:1 を持つので、それより上にする。
+        position: "relative",
+        zIndex: 2,
         borderTop: 1,
         borderColor: "divider",
         px: 2,
