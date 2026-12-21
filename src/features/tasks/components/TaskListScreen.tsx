@@ -37,6 +37,7 @@ import {
   CompletedSection,
 } from "./TaskSections";
 import { TodayDoneEffect } from "./TodayDoneEffect";
+import { useDismissKeyboardOnTap } from "./useDismissKeyboardOnTap";
 import { type TaskToast, useTaskMutations } from "./useTaskMutations";
 import { useTasksRealtime } from "./useTasksRealtime";
 
@@ -74,6 +75,7 @@ export function TaskListScreen({
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [showPurchaseOnly, setShowPurchaseOnly] = useState(false);
+  const dismissKeyboardOnTap = useDismissKeyboardOnTap();
   // 今日のぶんを片付けた回数。変わるたびに紙吹雪を作り直す。
   const [todayDoneCount, setTodayDoneCount] = useState(0);
   const [lingeringIds, setLingeringIds] = useState<ReadonlySet<string>>(
@@ -175,82 +177,99 @@ export function TaskListScreen({
     : null;
 
   return (
-    <Box sx={{ flex: 1, display: "flex", flexDirection: "column", pb: 27 }}>
-      <Stack spacing={2} sx={{ flex: 1, px: 2, py: 2 }}>
-        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-          <IconButton
-            component={Link}
-            href="/tasks/settings"
-            size="small"
-            aria-label="一覧の設定"
-            sx={{ color: "text.secondary" }}
-          >
-            <SettingsOutlinedIcon fontSize="small" />
-          </IconButton>
-          <Chip
-            icon={
-              showPurchaseOnly ? (
-                <ShoppingCartIcon />
-              ) : (
-                <ShoppingCartOutlinedIcon />
-              )
-            }
-            label="買うもの"
-            clickable
-            color={showPurchaseOnly ? "primary" : "default"}
-            variant={showPurchaseOnly ? "filled" : "outlined"}
-            onClick={() => setShowPurchaseOnly((current) => !current)}
-          />
-        </Box>
-
-        {showPurchaseOnly ? (
-          <PurchaseTaskList
-            open={open}
-            completedToday={completedToday}
-            locations={locations}
-            renderRow={renderRow}
-          />
-        ) : (
-          <>
-            <MascotSpeech
-              key={progress}
-              progress={progress}
-              large={open.length === 0}
+    <Box
+      sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
+    >
+      {/*
+        スクロールはドキュメントではなくこの箱の中で起こす（KeyboardAwareShell
+        参照）。端まで来たスクロールがページ側へ伝わると、iOS ではキーボード
+        表示中に画面全体がずれるので overscroll-behavior で止める。
+      */}
+      <Box
+        {...dismissKeyboardOnTap}
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+        }}
+      >
+        <Stack spacing={2} sx={{ px: 2, py: 2 }}>
+          <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+            <IconButton
+              component={Link}
+              href="/tasks/settings"
+              size="small"
+              aria-label="一覧の設定"
+              sx={{ color: "text.secondary" }}
+            >
+              <SettingsOutlinedIcon fontSize="small" />
+            </IconButton>
+            <Chip
+              icon={
+                showPurchaseOnly ? (
+                  <ShoppingCartIcon />
+                ) : (
+                  <ShoppingCartOutlinedIcon />
+                )
+              }
+              label="買うもの"
+              clickable
+              color={showPurchaseOnly ? "primary" : "default"}
+              variant={showPurchaseOnly ? "filled" : "outlined"}
+              onClick={() => setShowPurchaseOnly((current) => !current)}
             />
+          </Box>
 
-            {visibleBuckets.map((key) =>
-              buckets[key].length > 0 ? (
-                <BucketSection
-                  key={key}
-                  label={BUCKET_LABEL[key]}
-                  count={buckets[key].length}
-                >
-                  {buckets[key].map(renderRow)}
-                </BucketSection>
-              ) : null,
-            )}
+          {showPurchaseOnly ? (
+            <PurchaseTaskList
+              open={open}
+              completedToday={completedToday}
+              locations={locations}
+              renderRow={renderRow}
+            />
+          ) : (
+            <>
+              <MascotSpeech
+                key={progress}
+                progress={progress}
+                large={open.length === 0}
+              />
 
-            {COLLAPSIBLE_BUCKETS.map((key) =>
-              buckets[key].length > 0 ? (
-                <CollapsibleSection
-                  key={key}
-                  label={BUCKET_LABEL[key]}
-                  count={buckets[key].length}
-                  defaultExpanded
-                >
-                  {buckets[key].map(renderRow)}
-                </CollapsibleSection>
-              ) : null,
-            )}
+              {visibleBuckets.map((key) =>
+                buckets[key].length > 0 ? (
+                  <BucketSection
+                    key={key}
+                    label={BUCKET_LABEL[key]}
+                    count={buckets[key].length}
+                  >
+                    {buckets[key].map(renderRow)}
+                  </BucketSection>
+                ) : null,
+              )}
 
-            {completedToday.length > 0 && (
-              <CompletedSection count={completedToday.length}>
-                {completedToday.map(renderRow)}
-              </CompletedSection>
-            )}
-          </>
-        )}
-      </Stack>
+              {COLLAPSIBLE_BUCKETS.map((key) =>
+                buckets[key].length > 0 ? (
+                  <CollapsibleSection
+                    key={key}
+                    label={BUCKET_LABEL[key]}
+                    count={buckets[key].length}
+                    defaultExpanded
+                  >
+                    {buckets[key].map(renderRow)}
+                  </CollapsibleSection>
+                ) : null,
+              )}
+
+              {completedToday.length > 0 && (
+                <CompletedSection count={completedToday.length}>
+                  {completedToday.map(renderRow)}
+                </CompletedSection>
+              )}
+            </>
+          )}
+        </Stack>
+      </Box>
 
       <QuickCaptureBar
         locations={locations}

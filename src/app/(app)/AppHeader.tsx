@@ -9,11 +9,22 @@ type Props = {
   title: string;
   displayName: string;
   isAppAdmin: boolean;
+  /**
+   * 画面がドキュメントではなく内側の箱でスクロールする場合（タスク画面）は
+   * true。固定配置と、その下に高さを確保するための空の Toolbar をやめ、
+   * 普通の並びの先頭に置く。
+   */
+  inFlow?: boolean;
 };
 
 // isAppAdminは呼び出し元のページで他の初期データ取得と並行して解決させる
 // （このコンポーネント内でawaitすると、そのページの他のクエリと直列になってしまうため）。
-export function AppHeader({ title, displayName, isAppAdmin }: Props) {
+export function AppHeader({
+  title,
+  displayName,
+  isAppAdmin,
+  inFlow = false,
+}: Props) {
   async function signOut() {
     "use server";
     const supabase = await createClient();
@@ -23,7 +34,11 @@ export function AppHeader({ title, displayName, isAppAdmin }: Props) {
 
   return (
     <>
-      <AppBar position="fixed" color="default" elevation={1}>
+      <AppBar
+        position={inFlow ? "static" : "fixed"}
+        color="default"
+        elevation={1}
+      >
         <Toolbar sx={{ justifyContent: "space-between" }}>
           <Typography variant="h6" component="h1">
             {title}
@@ -35,7 +50,7 @@ export function AppHeader({ title, displayName, isAppAdmin }: Props) {
           />
         </Toolbar>
       </AppBar>
-      <Toolbar />
+      {!inFlow && <Toolbar />}
     </>
   );
 }

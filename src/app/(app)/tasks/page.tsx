@@ -1,7 +1,7 @@
-import Box from "@mui/material/Box";
 import { getIsAppAdmin, requireFamilyMember } from "@/features/auth/guard";
 import { getChildren } from "@/features/children/queries";
 import { getPurchaseLocations } from "@/features/purchase-locations/queries";
+import { KeyboardAwareShell } from "@/features/tasks/components/KeyboardAwareShell";
 import { TaskListScreen } from "@/features/tasks/components/TaskListScreen";
 import { getTasks } from "@/features/tasks/queries";
 import { AppHeader } from "../AppHeader";
@@ -17,11 +17,9 @@ export default async function TasksPage() {
   ]);
 
   return (
-    <Box
-      component="main"
-      sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}
-    >
+    <KeyboardAwareShell>
       <AppHeader
+        inFlow
         title="タスク"
         displayName={member.displayName}
         isAppAdmin={isAppAdmin}
@@ -32,6 +30,6 @@ export default async function TasksPage() {
         locations={locations}
         familyChildren={children}
       />
-    </Box>
+    </KeyboardAwareShell>
   );
 }
